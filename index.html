@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora 3D</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- No necesitamos html2pdf, generaremos Word puro -->
+</head>
+<body>
+    <div class="app-wrapper">
+        <header class="app-header">
+            <h1>Calculadora 3D</h1>
+            <p>Calculá el costo real de tus impresiones y el precio sugerido de venta.</p>
+        </header>
+
+        <div class="main-grid">
+            <!-- Columna Izquierda: Entradas -->
+            <div class="left-col">
+                
+                <!-- 1. Perfil -->
+                <section class="panel">
+                    <div class="panel-header">
+                        <h2>Perfil</h2>
+                        <div class="header-actions">
+                            <button class="text-button"><i class="fa-solid fa-plus"></i> Nuevo</button>
+                            <button class="icon-button"><i class="fa-regular fa-trash-can"></i></button>
+                        </div>
+                    </div>
+                    <div class="input-row">
+                        <div class="select-wrapper">
+                            <select>
+                                <option>Bambulab</option>
+                            </select>
+                            <i class="fa-solid fa-chevron-down select-icon"></i>
+                        </div>
+                        <div class="select-wrapper">
+                            <select>
+                                <option>Pesos mexicanos (MXN)</option>
+                            </select>
+                            <i class="fa-solid fa-chevron-down select-icon"></i>
+                        </div>
+                    </div>
+                    <button class="primary-button fill-red">
+                        <i class="fa-regular fa-floppy-disk"></i> Actualizar perfil
+                    </button>
+                </section>
+
+                <!-- 2. Gastos fijos -->
+                <section class="panel">
+                    <h2>Gastos fijos</h2>
+                    <div class="input-grid">
+                        <div class="input-group">
+                            <label>Precio del filamento (MX$/kg)</label>
+                            <input type="number" id="mat-cost" value="450" step="1">
+                        </div>
+                        <div class="input-group">
+                            <label>Precio del kWh (MX$)</label>
+                            <input type="number" id="energy-cost" value="2.5" step="0.1">
+                        </div>
+                        <div class="input-group">
+                            <label>Consumo de la impresora (W)</label>
+                            <input type="number" id="power-w" value="120" step="1">
+                        </div>
+                        <div class="input-group">
+                            <label>Vida útil de la máquina (horas)</label>
+                            <input type="number" id="machine-life" value="4320" step="1">
+                        </div>
+                        <div class="input-group">
+                            <label>Costo de repuestos (MX$)</label>
+                            <input type="number" id="machine-cost" value="3000" step="1">
+                        </div>
+                        <div class="input-group">
+                            <label>Margen de error (%)</label>
+                            <input type="number" id="fail-rate" value="5" step="1">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. Pieza -->
+                <section class="panel">
+                    <h2>Pieza</h2>
+                    <div class="input-grid">
+                        <div class="input-group">
+                            <label>Horas de impresión</label>
+                            <input type="number" id="time-h" value="2" step="1">
+                        </div>
+                        <div class="input-group">
+                            <label>Minutos adicionales</label>
+                            <input type="number" id="time-m" value="12" step="1">
+                        </div>
+                        <div class="input-group">
+                            <label>Gramos de filamento</label>
+                            <input type="number" id="weight" value="23" step="1">
+                        </div>
+                        <div class="input-group">
+                            <label>Sube una foto (Para el PDF)</label>
+                            <input type="file" id="project-img" accept="image/*" style="padding: 9px 10px; cursor: pointer;">
+                        </div>
+                        <div class="input-group">
+                            <label>Insumos extra (MX$)</label>
+                            <input type="number" id="extra-cost" value="21" step="1">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. Ganancia y Cliente -->
+                <section class="panel">
+                    <h2>Ganancia y Detalles de Venta</h2>
+                    <div class="input-grid" style="align-items: center;">
+                        <div class="input-group full-width" style="grid-column: span 2;">
+                            <label>Margen de ganancia (multiplicador unitario)</label>
+                            <input type="number" id="profit-multiplier" value="5" step="0.1">
+                        </div>
+                        <div class="input-group">
+                            <label>Cliente (Asignar a PDF)</label>
+                            <input type="text" id="client-name" placeholder="Ej. CCA">
+                        </div>
+                        <div class="input-group">
+                            <label>Cantidad (Piezas)</label>
+                            <input type="number" id="piece-qty" value="1" min="1" step="1">
+                        </div>
+                    </div>
+                    <div class="references">
+                        <p class="ref-title">Referencias:</p>
+                        <ul>
+                            <li>Mayorista &rarr; 3</li>
+                            <li>Minorista &rarr; 4</li>
+                            <li>Llaveros &rarr; 5</li>
+                        </ul>
+                    </div>
+                </section>
+                
+            </div>
+
+            <!-- Columna Derecha: Resultados -->
+            <div class="right-col">
+                <div class="panel results-panel stick-to-top">
+                    <div class="results-header">
+                        <i class="fa-solid fa-calculator text-red"></i> <h2>Resultados</h2>
+                    </div>
+
+                    <div class="results-list">
+                        <div class="result-item">
+                            <span class="res-label">Precio material</span>
+                            <span class="res-val" id="res-material">MX$ 0,00</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="res-label">Precio luz</span>
+                            <span class="res-val" id="res-luz">MX$ 0,00</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="res-label">Desgaste máquina</span>
+                            <span class="res-val" id="res-desgaste">MX$ 0,00</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="res-label">Margen de error</span>
+                            <span class="res-val" id="res-error">MX$ 0,00</span>
+                        </div>
+                    </div>
+
+                    <div class="divider"></div>
+
+                    <div class="results-list">
+                        <div class="result-item font-semibold">
+                            <span class="res-label text-light">Costo total (sin insumos)</span>
+                            <span class="res-val text-light" id="res-total-sin-insumos">MX$ 0,00</span>
+                        </div>
+                        <div class="result-item font-semibold">
+                            <span class="res-label text-light">Insumos (+30%)</span>
+                            <span class="res-val text-light" id="res-insumos-markup">MX$ 0,00</span>
+                        </div>
+                    </div>
+
+                    <div class="totals-container mt-6">
+                        <div class="total-box box-red">
+                            <div class="box-subtitle text-red">TOTAL A COBRAR</div>
+                            <div class="box-value" id="res-cobrar">MX$ 0,00</div>
+                        </div>
+
+                        <div class="total-box box-gold mt-4">
+                            <div class="box-subtitle text-gold">PRECIO MERCADOLIBRE</div>
+                            <div class="box-value text-gold-value" id="res-ml">MX$ 0,00</div>
+                        </div>
+
+                        <div style="display: flex; gap: 10px; margin-top:20px;">
+                            <button id="btn-word-client" class="primary-button fill-red" style="font-size:14px; flex:1;">
+                                <i class="fa-solid fa-file-word"></i> Word Cliente
+                            </button>
+                            <button id="btn-word-internal" class="primary-button" style="background-color: #333; color: white; font-size:14px; flex:1;">
+                                <i class="fa-solid fa-file-word"></i> Word Interno
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden PDF Template -->
+    <!-- Hidden Word Templates (Using Word-safe Table layouts for seamless exporting) -->
+    <div id="word-wrapper" style="display: none;">
+        <!-- TEMPLATE CLIENTE (WORD) -->
+        <div id="word-invoice-client" style="background: #ffffff; padding: 20px;">
+            <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse: collapse; font-family: Arial, sans-serif;">
+                <tr>
+                    <td valign="top" style="text-align: left;">
+                        <h1 style="font-size: 28px; margin-top: 10px; margin-bottom: 20px; color: #E4007C; letter-spacing: 3px;">COTIZACIÓN</h1>
+                        <p style="margin: 3px 0; color: #555; font-size: 14px;">Cliente: <span id="word-client-name" style="font-weight: bold; color: #E4007C;">N/A</span></p>
+                        <p style="margin: 3px 0; color: #555; font-size: 14px;">Fecha: <span id="word-date-client" style="font-weight: bold; color: #E4007C;"></span></p>
+                    </td>
+                    <td valign="top" style="text-align: right;">
+                        <h2 style="font-size: 32px; margin: 0; color: #E4007C; letter-spacing: -1px;">NOVART</h2>
+                        <p style="margin: 0; font-size: 14px; color: #555; letter-spacing: 2px;">STUDIO 3D</p>
+                    </td>
+                </tr>
+            </table>
+
+            <table width="100%" cellspacing="0" cellpadding="10" style="border-collapse: collapse; font-family: Arial, sans-serif; margin-top: 40px; margin-bottom: 40px;">
+                <thead>
+                    <tr>
+                        <th align="left" style="border-top: 1px solid #E4007C; border-bottom: 1px solid #E4007C; color: #E4007C; font-size: 13px; padding-top: 4px; padding-bottom: 4px;">IMAGEN</th>
+                        <th align="left" style="border-top: 1px solid #E4007C; border-bottom: 1px solid #E4007C; color: #E4007C; font-size: 13px; padding-top: 4px; padding-bottom: 4px;">DESCRIPCIÓN</th>
+                        <th align="left" style="border-top: 1px solid #E4007C; border-bottom: 1px solid #E4007C; color: #E4007C; font-size: 13px; padding-top: 4px; padding-bottom: 4px;">PRECIO</th>
+                        <th align="center" style="border-top: 1px solid #E4007C; border-bottom: 1px solid #E4007C; color: #E4007C; font-size: 13px; padding-top: 4px; padding-bottom: 4px;">CANTIDAD</th>
+                        <th align="right" style="border-top: 1px solid #E4007C; border-bottom: 1px solid #E4007C; color: #E4007C; font-size: 13px; padding-top: 4px; padding-bottom: 4px;">TOTAL</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="border-bottom: 1px solid #ddd; width: 140px; text-align: center; vertical-align: middle;">
+                            <img id="word-preview-img-client" width="120" style="max-height: 120px; object-fit: contain;">
+                        </td>
+                        <td style="border-bottom: 1px solid #ddd; vertical-align: middle; color: #444; font-size: 15px;">
+                            Servicio de Producción e Impresión 3D
+                        </td>
+                        <td id="word-price-unit-client" style="border-bottom: 1px solid #ddd; vertical-align: middle; color: #444; font-size: 15px;"></td>
+                        <td id="word-quantity-client" align="center" style="border-bottom: 1px solid #ddd; vertical-align: middle; color: #444; font-size: 15px;">1</td>
+                        <td id="word-total-client" align="right" style="border-bottom: 1px solid #ddd; vertical-align: middle; color: #E4007C; font-weight: bold; font-size: 15px;"></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <table width="100%" cellspacing="0" cellpadding="0" style="margin-top: 80px; font-family: Arial, sans-serif;">
+                <tr>
+                    <td align="center" style="background: #E4007C; color: #fff; padding: 30px;">
+                        <p style="margin: 5px 0; font-size: 12px; letter-spacing: 1px; color: #fff;">WWW.NOVART3D.COM.MX</p>
+                        <p style="margin: 5px 0; font-size: 12px; letter-spacing: 1px; color: #fff;">CONTACTO - HOLA@NOVART3D.COM.MX</p>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- TEMPLATE INTERNO (WORD) -->
+        <div id="word-invoice-internal" style="background: #ffffff; padding: 20px;">
+            <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse: collapse; font-family: Arial, sans-serif;">
+                <tr>
+                    <td valign="top" style="text-align: left;">
+                        <h1 style="font-size: 28px; margin: 0; color: #e50914;">NOVART 3D</h1>
+                        <p style="margin: 5px 0 0 0; color: #555; font-size: 15px;">Reporte Interno de Producción</p>
+                    </td>
+                    <td valign="top" style="text-align: right;">
+                        <p style="margin: 0; color: #111; font-weight: bold; font-size: 20px;">REPORTE DE COSTOS</p>
+                        <p style="margin: 5px 0 0 0; color: #555; font-size: 14px;">Fecha: <span id="word-date-internal"></span></p>
+                    </td>
+                </tr>
+            </table>
+            
+            <div style="margin-top:20px;">
+                <img id="word-preview-img-internal" width="180" style="border: 1px solid #ddd; max-height: 180px; object-fit: contain;">
+            </div>
+
+            <table width="100%" cellspacing="0" cellpadding="8" style="border-collapse: collapse; font-family: Arial, sans-serif; margin-top: 20px;">
+                <tr>
+                    <th align="left" style="color: #111; font-size: 16px; border-bottom: 2px solid #ddd; padding-bottom: 10px;" colspan="2">Desglose de Costos Analíticos</th>
+                </tr>
+                <tr>
+                    <td style="color: #444; border-bottom: 1px solid #eee;">Costo Material (Base)</td>
+                    <td id="word-v-mat" align="right" style="color: #555; border-bottom: 1px solid #eee; font-family: monospace;"></td>
+                </tr>
+                <tr>
+                    <td style="color: #444; border-bottom: 1px solid #eee;">Costo Eléctrico</td>
+                    <td id="word-v-energy" align="right" style="color: #555; border-bottom: 1px solid #eee; font-family: monospace;"></td>
+                </tr>
+                <tr>
+                    <td style="color: #444; border-bottom: 1px solid #eee;">Desgaste Máquina</td>
+                    <td id="word-v-desgaste" align="right" style="color: #555; border-bottom: 1px solid #eee; font-family: monospace;"></td>
+                </tr>
+                <tr>
+                    <td style="color: #444; border-bottom: 1px solid #eee;">Margen Riesgo Falla</td>
+                    <td id="word-v-fail" align="right" style="color: #555; border-bottom: 1px solid #eee; font-family: monospace;"></td>
+                </tr>
+                <tr>
+                    <td style="color: #111; font-weight: bold; border-bottom: 1px solid #111; padding-top: 15px;">SUBTOTAL COSTO BASE</td>
+                    <td id="word-v-sub" align="right" style="color: #111; font-weight: bold; border-bottom: 1px solid #111; padding-top: 15px; font-family: monospace;"></td>
+                </tr>
+            </table>
+
+            <table width="100%" cellspacing="0" cellpadding="8" style="border-collapse: collapse; font-family: Arial, sans-serif; margin-top: 20px;">
+                <tr>
+                    <th align="left" style="color: #111; font-size: 16px; border-bottom: 2px solid #ddd; padding-bottom: 10px;" colspan="2">Proyecciones de Venta</th>
+                </tr>
+                <tr>
+                    <td style="color: #444; border-bottom: 1px solid #eee;">Multiplicador de Ganancia</td>
+                    <td id="word-v-mult" align="right" style="color: #555; border-bottom: 1px solid #eee; font-family: monospace;"></td>
+                </tr>
+                <tr>
+                    <td style="color: #444; border-bottom: 1px solid #eee;">Insumos Extra (+30%)</td>
+                    <td id="word-v-insumos" align="right" style="color: #555; border-bottom: 1px solid #eee; font-family: monospace;"></td>
+                </tr>
+                <tr>
+                    <td style="color: #111; font-weight: bold; padding-top: 20px;">TOTAL SUGERIDO PÚBLICO</td>
+                    <td align="right" style="padding-top: 20px;"><strong id="word-v-total-pub" style="color: #e50914; font-size: 20px; font-family: monospace;"></strong></td>
+                </tr>
+                <tr>
+                    <td style="color: #111; font-weight: bold; padding-top: 10px; font-size: 14px;">PRECIO MERCADOLIBRE</td>
+                    <td align="right" style="padding-top: 10px;"><strong id="word-v-total-ml" style="color: #b8860b; font-size: 18px; font-family: monospace;"></strong></td>
+                </tr>
+            </table>
+
+            <p style="text-align: center; color: #888; font-size: 11px; margin-top: 40px; font-family: Arial, sans-serif;">
+                Uso exclusivo interno de Novart 3D.
+            </p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
